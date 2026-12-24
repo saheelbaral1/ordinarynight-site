@@ -1,0 +1,131 @@
+/* Ordinary Night, web pages. Colours and type come from the app: Theme.swift and StoryView.swift */
+@font-face { font-family: Newsreader; src: url(fonts/Newsreader.ttf) format("truetype"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Schibsted Grotesk"; src: url(fonts/SchibstedGrotesk.ttf) format("truetype"); font-weight: 400 900; font-display: swap; }
+
+:root {
+  --bg: #f2f3f4; --ink: #17184a; --ink2: #55577a; --line: rgb(23 24 74 / .12); --dawn: #f3dcea; --dawn2: #e4dcfa;
+  --edge: max(clamp(24px, 5vw, 72px), (100% - 1000px) / 2);
+  --serif: Newsreader, Georgia, serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1.0625rem/1.6 "Schibsted Grotesk", system-ui, sans-serif; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 6px; }
+h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.014em; margin: 0; text-wrap: balance; }
+p, ul { margin: 0; text-wrap: pretty; }
+
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px var(--edge); }
+.bar a { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+.bar nav { display: flex; gap: 24px; font-size: .9375rem; }
+.bar nav a:hover, .bar nav a[aria-current] { text-decoration: underline; text-underline-offset: .45em; }
+.bar .name { align-items: baseline; font: 400 1.5rem/44px var(--serif); letter-spacing: -.012em; white-space: nowrap; }
+.name i { flex: none; width: .7em; height: .7em; border: .0872em solid; border-radius: 50%; margin-right: .035em; transform: translateY(.012em); }
+
+/* ---------- Front page: one night, scrolled through to morning ---------- */
+.home { background: #dcddfb; }
+.night { position: relative; z-index: 1; color: #fff; background: linear-gradient(#0b0c1d, #11123a 9%, #1e1e68 24%, #2c2b8c 44%, #433eb6 72%, #6a47be); }
+
+.hero { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
+.hero figure { flex: 1; min-height: 230px; margin: 0; padding: 0 var(--edge); display: flex; flex-direction: column; justify-content: center; }
+.hero svg { display: block; width: 100%; height: clamp(120px, 20vh, 190px); overflow: visible; filter: drop-shadow(0 0 7px rgb(190 180 255 / .5)) drop-shadow(0 10px 34px rgb(150 130 255 / .45)); }
+.hero path { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-width: 2.6px; }
+.hero figcaption { display: flex; justify-content: space-between; margin-top: 26px; font-size: .875rem; font-weight: 500; }
+.hero h1 { font-size: clamp(2.9rem, 5.2vw, 4.75rem); line-height: 1.02; padding: 0 var(--edge); }
+.hero p { padding: 22px var(--edge) clamp(36px, 7vh, 72px); font-size: 1.125rem; }
+@keyframes draw { from { clip-path: inset(-40% 100% -60% -5%); } to { clip-path: inset(-40% -5% -60% -5%); } }
+@keyframes show { from { opacity: 0; } }
+.hero path { animation: draw 3.6s cubic-bezier(.45, .05, .3, 1) .2s both; }
+.hero figcaption span:last-child { animation: show 1.2s ease 3s both; }
+
+.phone { position: relative; aspect-ratio: 393 / 852; border-radius: 11.5% / 5.3%; overflow: hidden; box-shadow: 0 0 0 1px rgb(255 255 255 / .16), 0 40px 90px -20px rgb(6 6 30 / .55); }
+.phone img { display: block; width: 100%; height: 100%; }
+.step h2 { font-size: clamp(2.3rem, 3.4vw, 3rem); line-height: 1.08; }
+.step p { font-size: 1.125rem; line-height: 1.55; margin-top: 18px; max-width: 24em; }
+
+/* Without scripts, the steps and three screens simply follow each other */
+.stage { display: grid; gap: 40px; padding: 12vh var(--edge); justify-items: start; }
+.phone { width: min(100%, 340px); }
+html:not(.js) .phone { aspect-ratio: auto; border-radius: 0; box-shadow: none; display: grid; gap: 24px; }
+
+.js .walk { height: calc(100vh + 8 * 46vh); }
+.js .stage { position: sticky; top: 0; height: 100vh; height: 100svh; padding: 0 var(--edge); grid-template-columns: 1fr auto; gap: clamp(32px, 6vw, 96px); align-items: center; }
+@media (max-height: 480px) { .step h2 { font-size: 1.9rem; } .step p { font-size: 1rem; margin-top: 12px; } .js .phone { height: 88vh; } }
+.js .words { display: grid; align-items: center; }
+.js .step { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s .35s; }
+.js .step.on { opacity: 1; visibility: visible; transition: opacity .7s ease .25s; }
+.js .phone { width: auto; height: clamp(420px, 66vh, 640px); max-height: 88vh; }
+.js .phone img { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); opacity: 0; transition: opacity .7s ease; }
+.js .phone img.on { opacity: 1; }
+/* The one being covered waits underneath until it can't be seen, so a change never flashes */
+.js .phone img.past { transition: opacity 0s .7s; }
+.js .phone img.back { transition: none; }
+
+/* What a night is compared with: drawing and words side by side, or the drawing on top like in the app */
+.next { padding: 14vh var(--edge) 16vh; }
+.next > h2 { font-size: clamp(2.7rem, 4.4vw, 3.9rem); line-height: 1.05; }
+.next p { font-size: 1.125rem; max-width: 27em; }
+.next > p { margin-top: 24px; max-width: none; }
+.beside { display: grid; gap: clamp(64px, 9vh, 88px); margin-top: clamp(64px, 10vh, 96px); }
+.beside > div { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(32px, 7vw, 104px); align-items: center; }
+.beside svg { order: 1; display: block; width: 100%; overflow: visible; filter: drop-shadow(0 0 6px rgb(210 200 255 / .45)); }
+.beside path { fill: none; stroke: #fff; stroke-width: 2.6px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.beside .usual { stroke-width: 1.4px; stroke-dasharray: 1 6; opacity: .6; }
+.beside .far { stroke-width: 1.4px; opacity: .3; }
+.beside circle { fill: #fff; }
+.beside .halo { opacity: .28; }
+.beside .other { opacity: .5; }
+.beside h3 { font: 400 clamp(1.8rem, 2.4vw, 2.1rem)/1.15 var(--serif); letter-spacing: -.012em; margin: 0 0 12px; }
+@media (max-width: 760px) { .beside > div { grid-template-columns: 1fr; gap: 24px; } .beside svg { order: 0; } }
+
+.dawn { position: relative; margin-top: -1px; padding: 0 var(--edge); background: linear-gradient(#6a47be, #6e4ac1 6%, #7c55ca 13%, #9468d4 21%, #b283dc 30%, #cda4e0 38%, #e2c3e6 46%, #edd4ea 54%, #f0daed 62%, #ecdcf4 74%, #e3dcf9 87%, #dcddfb); }
+.quiet { padding-top: min(76vh, 640px); }
+.quiet h2 { font-size: clamp(2.7rem, 4.4vw, 3.9rem); line-height: 1.05; max-width: 9.5em; }
+.quiet p { font-size: 1.125rem; margin-top: 24px; max-width: 31em; }
+.last { padding: clamp(120px, 24vh, 220px) 0 72px; display: flex; align-items: center; gap: 20px; }
+.last img { width: 68px; height: 68px; border-radius: 15.5px; }
+.last strong { display: block; font: 400 1.6rem/1.2 var(--serif); letter-spacing: -.012em; }
+.foot { display: flex; flex-wrap: wrap; gap: 6px 28px; padding: 22px 0 40px; border-top: 1px solid var(--line); font-size: .9375rem; }
+.foot a { text-decoration: none; min-height: 32px; display: inline-flex; align-items: center; }
+.foot a:hover { text-decoration: underline; }
+.foot a:last-child { margin-left: auto; }
+
+@media (max-width: 760px) { .foot a:last-child { margin-left: 0; } }
+/* Upright: the words above the phone. Lying down or in a low window they stay side by side */
+@media (max-width: 760px) and (orientation: portrait) {
+  .js .stage { grid-template-columns: 1fr; grid-template-rows: auto 1fr; justify-items: start; align-items: start; gap: 24px; padding-top: 44px; padding-bottom: 28px; }
+  .js .words { align-items: start; min-height: 196px; }
+  .step p { font-size: 1.0625rem; margin-top: 12px; }
+  .js .phone { height: 100%; max-height: calc(100svh - 292px); justify-self: center; }
+}
+
+/* ---------- Privacy and help: a plain page in the morning light ---------- */
+.page { background: linear-gradient(var(--dawn), color-mix(in srgb, var(--dawn) 60%, var(--dawn2)) 90px, color-mix(in srgb, var(--dawn) 16%, var(--dawn2)) 220px, color-mix(in srgb, var(--dawn2) 82%, var(--bg)) 370px, color-mix(in srgb, var(--dawn2) 40%, var(--bg)) 560px, color-mix(in srgb, var(--dawn2) 10%, var(--bg)) 760px, var(--bg) 900px) no-repeat, var(--bg); }
+.page main { max-width: calc(40rem + 48px); margin: 0 auto; padding: clamp(56px, 12vh, 120px) 24px 88px; }
+.page h1 { font-size: clamp(2.8rem, 4.4vw, 3.6rem); line-height: 1.05; }
+.lead { font-size: 1.25rem; line-height: 1.5; margin-top: 22px; }
+.page section { margin-top: 64px; }
+.lead + section { margin-top: 88px; }
+.page h2 { font-size: 1.8rem; line-height: 1.2; letter-spacing: -.008em; margin-bottom: 14px; }
+.page section p, .page li { color: var(--ink2); }
+.page section p + p, .page section p + ul, .page section ul + p { margin-top: 14px; }
+.page ul { padding: 0; list-style: none; }
+.page li + li { margin-top: 8px; }
+.page b { font-weight: 500; color: var(--ink); }
+.page section a { color: var(--ink); }
+details { border-bottom: 1px solid var(--line); }
+summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 17px 0; font-weight: 500; line-height: 1.4; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-right: 4px; border: solid var(--ink2); border-width: 0 1.6px 1.6px 0; transform: translateY(-2px) rotate(45deg); transition: transform .25s ease; }
+details[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+details > div { padding: 0 32px 22px 0; }
+.page footer { max-width: calc(40rem + 48px); margin: 0 auto; padding: 0 24px; }
+
+@media (prefers-color-scheme: dark) {
+  .page { --bg: #0d0e10; --ink: #ecedf6; --ink2: #a4a7ba; --line: rgb(236 237 246 / .13); --dawn: #1e1e68; --dawn2: #14154a; color-scheme: dark; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero path, .hero figcaption span:last-child { animation: none; }
+  .js .step, .js .step.on, .js .phone img.on, .js .phone img, summary::after { transition: none; }
+}
+@media print { .page { background: none; } .bar nav { display: none; } }
